@@ -14,6 +14,33 @@ namespace FlippingIsHardTrainer
     {
         internal static ManualLogSource Logger { get; private set; }
 
+        private UnityEngine.GameObject _host;
+        private static readonly System.Collections.Generic.List<UnityEngine.Object> Owned =
+            new System.Collections.Generic.List<UnityEngine.Object>();
+
+        internal static T Track<T>(T resource) where T : UnityEngine.Object
+        {
+            Owned.Add(resource);
+            return resource;
+        }
+
+        public override bool Unload()
+        {
+            if (_host != null)
+            {
+                _host.SetActive(false);
+                UnityEngine.Object.DestroyImmediate(_host);
+                _host = null;
+            }
+            foreach (var resource in Owned)
+                if (resource != null) UnityEngine.Object.DestroyImmediate(resource);
+            Owned.Clear();
+            TrainerTheme.Shutdown();
+            new HarmonyLib.Harmony("com.flippingishard.trainer").UnpatchSelf();
+            Logger = null;
+            return true;
+        }
+
         public override void Load()
         {
             Logger = Log;
@@ -36,7 +63,7 @@ namespace FlippingIsHardTrainer
                 // Register our custom MonoBehaviour with IL2CPP before using AddComponent
                 ClassInjector.RegisterTypeInIl2Cpp<TrainerBehaviour>();
 
-                var go = new GameObject("FlippingIsHardTrainer");
+                var go = _host = new GameObject("FlippingIsHardTrainer");
                 GameObject.DontDestroyOnLoad(go);
                 go.AddComponent<TrainerBehaviour>();
 

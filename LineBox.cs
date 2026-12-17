@@ -88,10 +88,10 @@ namespace FlippingIsHardTrainer
             {
                 // Survives scene reloads; the owner hides and reuses it.
                 _go = new GameObject(_name);
-                UnityEngine.Object.DontDestroyOnLoad(_go);
+                UnityEngine.Object.DontDestroyOnLoad(TrainerPlugin.Track(_go));
                 _lr = _go.AddComponent<LineRenderer>();
                 _lr.useWorldSpace = true;
-                _lr.material = new Material(shader);
+                _lr.material = TrainerPlugin.Track(new Material(shader));
                 _lr.positionCount = 0;
                 _lr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 _lr.receiveShadows = false;
